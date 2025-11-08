@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор Вкладов</title>
+    <link rel="stylesheet" href="style2.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор вкладов для вычисления доходности на WEB-платформе</h1>
+        
+        <form id="depositForm">
+            <label for="amount">Сумма вклада (₽):</label>
+            <input type="range" id="amount" min="10000" max="100000000" value="100000" steps="1000" oninput="updateAmountLabel(this.value)">
+            <span id="amountLabel">100000</span>
+            
+            <label for="interest">Годовая ставка (%)</label>
+            <input type="number" id="interest" min="0" value="10" step="0.1">
+            
+            <label for="duration">Срок (дней):</label>
+            <input type="number" id="duration" min="1" value="365">
+
+     <div class="controls">
+            <fieldset>
+            <legend>Выберите вклад: </legend>
+     
+           <label> <input type="radio" name="capitalization" value="simple" checked> Без капитализации
+            <input type="radio" name="capitalization" value="compound"> С капитализацией</label>
+            </fieldset>
+     </div>
+
+            <button type="submit">Рассчитать</button>
+        </form>
+        
+        <h2 id="result"></h2>
+    </div>
+    
+    <script>
+        document.getElementById('depositForm').addEventListener('submit', function(event) {
+    event.preventDefault(); 
+
+    let P = parseFloat(document.getElementById('amount').value);
+    let I = parseFloat(document.getElementById('interest').value); 
+    let t = parseInt(document.getElementById('duration').value); 
+    let capitalizationType = document.querySelector('input[name="capitalization"]:checked').value; 
+
+    const K = 365; 
+
+    let result = 0;
+
+    if (capitalizationType === 'simple') {
+        result = (P * I * t / K) / 100 + P;
+    } else {
+        let total = P;
+        const period = 30; 
+        let months = Math.floor(t / period); 
+        
+        for (let i = 0; i < months; i++) {
+            let interest = (total * I * period / K) / 100;
+            total += interest; 
+        }
+        result = total; 
+    }
+
+    document.getElementById('result').innerText = `Итоговая сумма: ${result.toFixed(2)} ₽`;
+});
+
+  function updateAmountLabel(value) {
+    document.getElementById('amountLabel').innerText = value;
+}
+
+    </script>
+</body>
+</html>
